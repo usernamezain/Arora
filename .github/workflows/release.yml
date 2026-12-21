@@ -1,0 +1,119 @@
+# Builds Arora for Windows, macOS, and Linux and attaches artifacts to a GitHub release.
+# Push a tag such as v0.6.0, or trigger manually from the Actions tab.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.6.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Prepare draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          if gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/release.json"; then
+            jq -e '.isDraft' "$RUNNER_TEMP/release.json"
+          elif test -f "releases/$TAG.md"; then
+            gh release create "$TAG" --verify-tag --draft --title "Arora $TAG" --notes-file "releases/$TAG.md"
+          else
+            gh release create "$TAG" --verify-tag --draft --title "Arora $TAG" --generate-notes
+          fi
+
+  windows:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build Windows installer and portable zip
+        run: npx electron-builder --win --x64 --publish never
+      - name: Upload Windows artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          for f in *win-x64-Setup.exe; do cp "$f" Arora-Windows-Setup.exe; break; done
+          for f in *win-x64.zip; do cp "$f" Arora-Windows-Portable.zip; break; done
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            Arora-Windows-Setup.exe Arora-Windows-Portable.zip *-win-x64-Setup.exe* latest.yml || true
+
+  mac:
+    needs: release
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Include Apple Silicon native module
+        run: npm install --no-save --force --ignore-scripts @koromix/koffi-darwin-arm64@3.5.0
+      - name: Build macOS dmg and zip (arm64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac dmg zip --arm64 --publish never -c.mac.identity=-
+      - name: Upload macOS artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber *.dmg *.zip latest-mac.yml || true
+
+  linux:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build Linux AppImage and tar.gz (x64)
+        run: npm run dist:linux
+      - name: Upload Linux artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber *.AppImage *.tar.gz || true
+
+  publish:
+    needs: [windows, mac, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false

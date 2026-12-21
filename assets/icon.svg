@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="arora-bg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e40af" />
+      <stop offset="55%" stop-color="#1763e6" />
+      <stop offset="100%" stop-color="#0f1c3a" />
+    </linearGradient>
+    <linearGradient id="arora-ribbon" x1="30" y1="92" x2="98" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#66d7ff" />
+      <stop offset="55%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <radialGradient id="arora-glow" cx="64" cy="48" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#66d7ff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#66d7ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#arora-bg)" />
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" />
+  <circle cx="64" cy="52" r="44" fill="url(#arora-glow)" />
+  <!-- Gentle flowing Arora arch -->
+  <path
+    d="M34 88C43 60 54 38 64 34C74 38 85 60 94 88"
+    stroke="url(#arora-ribbon)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Soft horizon voice wave -->
+  <path
+    d="M44 73C51 67 58 67 64 71C70 75 77 75 84 69"
+    stroke="#ffffff"
+    stroke-opacity="0.92"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <!-- Subtle north star accent -->
+  <circle cx="64" cy="28" r="4" fill="#66d7ff" />
+</svg>

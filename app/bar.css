@@ -1,0 +1,312 @@
+/* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+#bar {
+  border-radius: var(--radius-sheet);
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  overflow: hidden;
+  transition:
+    width var(--motion-move) var(--ease-out),
+    box-shadow var(--motion-quick) var(--ease-out);
+  width: 240px;
+}
+#bar.up {
+  flex-direction: column-reverse;
+}
+#bar.notch {
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+}
+#bar.finish-neon {
+  border: 1px solid rgba(102, 215, 255, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(102, 215, 255, 0.28),
+    0 10px 28px rgba(38, 139, 255, 0.3);
+}
+#bar.finish-flat {
+  background: var(--color-surface-solid);
+}
+#command {
+  -webkit-app-region: drag;
+  align-items: center;
+  cursor: grab;
+  display: flex;
+  gap: 9px;
+  height: 42px;
+  padding: 0 6px 0 7px;
+}
+#command:active {
+  cursor: grabbing;
+}
+#command button,
+#command input,
+#command a,
+#command select {
+  -webkit-app-region: no-drag;
+}
+#command img {
+  border-radius: var(--radius-small);
+  flex: none;
+  height: 28px;
+  width: 28px;
+}
+#prompt,
+#words,
+#wave {
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-quick) var(--ease-out);
+}
+#prompt {
+  background: none;
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+#prompt::placeholder {
+  color: var(--color-text-3);
+  opacity: 1;
+}
+#words {
+  display: block;
+  font-size: var(--size-caption, 12.5px);
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#speech-card {
+  animation: arora-speech-in var(--motion-move, 220ms) var(--ease-out);
+  background: transparent;
+  border-top: 1px solid var(--color-line);
+  box-sizing: border-box;
+  max-height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 7px 12px 9px;
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-move, 220ms) var(--ease-out);
+  width: 100%;
+}
+#bar.up #speech-card {
+  animation-name: arora-speech-in-up;
+  border-bottom: 1px solid var(--color-line);
+  border-top: 0;
+}
+@keyframes arora-speech-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes arora-speech-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#speech-card[hidden] {
+  display: none;
+}
+#wave {
+  flex: none;
+  height: 26px;
+  width: 72px;
+}
+#meter {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: 3px;
+  height: 24px;
+}
+#meter[hidden] {
+  display: none;
+}
+#meter i {
+  background: var(--color-ice);
+  border-radius: 999px;
+  display: block;
+  height: 4px;
+  transition: height 110ms var(--ease-out);
+  width: 2.5px;
+}
+.listening:not(.heard) #wave {
+  flex: 1;
+}
+.heard #wave {
+  width: 44px;
+}
+#words.fresh {
+  animation: arora-words-fresh 240ms var(--ease-out);
+}
+@keyframes arora-words-fresh {
+  from {
+    filter: blur(2px);
+    opacity: 0.32;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+.muted #words {
+  color: var(--color-stop);
+}
+#rec {
+  background: var(--color-stop);
+  border-radius: 50%;
+  flex: none;
+  height: 9px;
+  margin: 0 2px;
+  width: 9px;
+}
+/* Always in the Tab order, but it takes no room until it’s needed. */
+#gear {
+  margin-left: -9px;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    margin var(--motion-quick) var(--ease-out),
+    opacity var(--motion-quick),
+    width var(--motion-quick) var(--ease-out);
+  width: 0;
+}
+.wide #gear,
+#bar:hover #gear,
+#gear:focus-visible {
+  margin-left: 0;
+  opacity: 1;
+  width: 30px;
+}
+.listening #go.mic {
+  animation: arora-mic-pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes arora-mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(102, 215, 255, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(102, 215, 255, 0);
+  }
+}
+#carry {
+  white-space: nowrap;
+}
+
+#sheet,
+#settings {
+  animation: arora-sheet-down var(--motion-quick) var(--ease-out);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 16px;
+  scrollbar-width: thin;
+}
+#bar.up #sheet,
+#bar.up #settings {
+  animation-name: arora-sheet-up;
+}
+@keyframes arora-sheet-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes arora-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#settings {
+  padding-bottom: 8px;
+}
+.paged #command {
+  display: none;
+}
+.head {
+  align-items: center;
+  background: inherit;
+  display: flex;
+  font-size: var(--size-heading);
+  font-weight: 630;
+  gap: 8px;
+  height: 46px;
+  letter-spacing: -0.012em;
+  margin-left: -8px;
+}
+.head .rnd {
+  background: none;
+}
+.head .rnd:hover {
+  background: var(--color-fill);
+}
+.reply {
+  line-height: 1.45;
+  max-height: 262px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.reply > * + * {
+  margin-top: 10px;
+}
+.reply ol,
+.reply ul {
+  padding-left: 22px;
+}
+.reply li + li {
+  margin-top: 4px;
+}
+.reply a {
+  color: var(--color-ice);
+  cursor: pointer;
+}
+.cmds > div {
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  font-weight: 560;
+  gap: 12px;
+  padding: 8px 0;
+}
+.cmds > div:first-child {
+  border: 0;
+}
+.cmds span {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+  font-weight: 400;
+  margin-left: auto;
+  text-align: right;
+}
+.problem {
+  color: var(--color-warn);
+  font-size: var(--size-caption);
+  padding: 6px 0 8px;
+}
+/* Focus moves to the title when a page opens. It isn't a control. */
+.head [role="heading"]:focus {
+  outline: none;
+}
